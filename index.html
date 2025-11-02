@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ساعة رقمية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #5571e3, #f54f4f, #ffc548);
+            color: white;
+            padding: 20px;
+        }
+        
+        .clock-container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #fdbb2d;
+            text-shadow: 0 0 10px rgba(253, 187, 45, 0.5);
+        }
+        
+        .clock {
+            font-size: 3.5rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin: 20px 0;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            direction: ltr;
+        }
+        
+        .date {
+            font-size: 1.5rem;
+            margin-top: 15px;
+            color: #b21f1f;
+        }
+        
+        .format-toggle {
+            margin-top: 20px;
+        }
+        
+        .format-toggle button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .format-toggle button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .format-toggle button.active {
+            background: #fdbb2d;
+            color: #1a2a6c;
+        }
+        
+        .footer {
+            margin-top: 25px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* تأثيرات للرقام */
+        .digit {
+            display: inline-block;
+            min-width: 40px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            border-radius: 5px;
+            margin: 0 2px;
+        }
+        
+        /* تصميم متجاوب */
+        @media (max-width: 600px) {
+            .clock {
+                font-size: 2.5rem;
+            }
+            
+            .date {
+                font-size: 1.2rem;
+            }
+            
+            .title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <h1 class="title">الساعة الرقمية</h1>
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="date" id="date">--/--/----</div>
+        
+        <div class="format-toggle">
+            <button id="format24" class="active">24 ساعة</button>
+            <button id="format12">12 ساعة</button>
+        </div>
+        
+        <div class="footer">
+            يتم تحديث الوقت تلقائياً كل ثانية
+        </div>
+    </div>
+
+    <script>
+        // عناصر DOM
+        const clockElement = document.getElementById('clock');
+        const dateElement = document.getElementById('date');
+        const format24Btn = document.getElementById('format24');
+        const format12Btn = document.getElementById('format12');
+        
+        // متغير لتحديد التنسيق
+        let is24HourFormat = true;
+        
+        // أسماء الأشهر والأيام بالعربية
+        const monthNames = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+        
+        const dayNames = [
+            'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'
+        ];
+        
+        // دالة تحديث الوقت
+        function updateTime() {
+            const now = new Date();
+            
+            // الحصول على مكونات الوقت
+            let hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            
+            // التحويل إلى تنسيق 12 ساعة إذا كان مطلوباً
+            let period = '';
+            if (!is24HourFormat) {
+                period = hours >= 12 ? 'مساءً' : 'صباحاً';
+                hours = hours % 12 || 12;
+            }
+            
+            // تنسيق الأرقام لإضافة صفر أمام الأرقام المفردة
+            const formattedHours = hours.toString().padStart(2, '0');
+            const formattedMinutes = minutes.toString().padStart(2, '0');
+            const formattedSeconds = seconds.toString().padStart(2, '0');
+            
+            // تحديث عرض الساعة
+            if (is24HourFormat) {
+                clockElement.innerHTML = `
+                    <span class="digit">${formattedHours}</span>:
+                    <span class="digit">${formattedMinutes}</span>:
+                    <span class="digit">${formattedSeconds}</span>
+                `;
+            } else {
+                clockElement.innerHTML = `
+                    <span class="digit">${formattedHours}</span>:
+                    <span class="digit">${formattedMinutes}</span>:
+                    <span class="digit">${formattedSeconds}</span>
+                    <span style="font-size: 1.5rem; margin-left: 10px;">${period}</span>
+                `;
+            }
+            
+            // تحديث التاريخ
+            const day = dayNames[now.getDay()];
+            const date = now.getDate();
+            const month = monthNames[now.getMonth()];
+            const year = now.getFullYear();
+            
+            dateElement.textContent = `${day}، ${date} ${month} ${year}`;
+        }
+        
+        // تحديث الوقت فور تحميل الصفحة
+        updateTime();
+        
+        // تحديث الوقت كل ثانية
+        setInterval(updateTime, 1000);
+        
+        // إضافة مستمعي الأحداث لأزرار تغيير التنسيق
+        format24Btn.addEventListener('click', () => {
+            is24HourFormat = true;
+            format24Btn.classList.add('active');
+            format12Btn.classList.remove('active');
+            updateTime();
+        });
+        
+        format12Btn.addEventListener('click', () => {
+            is24HourFormat = false;
+            format12Btn.classList.add('active');
+            format24Btn.classList.remove('active');
+            updateTime();
+        });
+
+
+       
+    </script>
+</body>
+</html>
